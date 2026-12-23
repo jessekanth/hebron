@@ -332,7 +332,19 @@ const ltValid=(name,passport,skip)=>{const k=passport.toLowerCase();return !!nam
 // saves one at a time so a large import does not overload the Sheet
 function ltAdd(name,passport,id){name=(name||'').trim();passport=(passport||'').trim();if(!ltValid(name,passport,id))return false;
  const k=passport.toLowerCase(),old=S.letters.find(g=>g.id===id),order=old?old.order:Date.now()+ltPending.size;ltPending.add(k);
- ltQueue=ltQueue.then(()=>save('letters/'+(id||'l'+uid()),{name,passport,order})).finally(()=>ltPending.delete(k));return true}
+ const key=id||'l'+uid();
+ ltQueue=ltQueue.then(()=>save('letters/'+key,{name,passport,order})).then(()=>ltMail(key,{name,passport})).finally(()=>ltPending.delete(k));return true}
+// letter PDF for the email copy; the two libraries load only when first needed
+const PDF_LIBS=[['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'],['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk']];
+const ltLib=([src,hash])=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=h('script',{src,integrity:hash,crossorigin:'anonymous'});e.onload=ok;e.onerror=()=>{e.remove();no(new Error('library'))};document.head.append(e)});
+async function ltPdf(g){for(const l of PDF_LIBS)await ltLib(l);
+ const box=h('div',{style:'position:fixed;left:-9999px;top:0'});box.innerHTML=ltHtml(g);document.body.append(box);
+ try{const el=box.firstChild;el.style.boxShadow='none';el.style.margin='0';
+  const c=await html2canvas(el,{scale:2,backgroundColor:'#fff',windowWidth:1200}),pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});
+  pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,595.28,841.89);return pdf.output('datauristring').split(',')[1]}finally{box.remove()}}
+let ltMailQueue=Promise.resolve();
+function ltMail(id,g){ltMailQueue=ltMailQueue.then(async()=>{let pdf='';try{pdf=await ltPdf(g)}catch(e){}
+  const j=await db.mailLetter(id,pdf);if(!j.sent)toast('Guest saved, but no email address is set up.');else toast(pdf?`Letter emailed for ${g.name}.`:`Email sent for ${g.name} without the letter.`)}).catch(()=>toast(`Could not email the letter for ${g.name}.`))}
 function ltRows(text){const rows=[];let row=[],c='',q=false;text+='\n';
  for(let i=0;i<text.length;i++){const x=text[i];
   if(x==='"'){if(q&&text[i+1]==='"'){c+='"';i++}else q=!q}
@@ -351,7 +363,7 @@ function ltView(){
  const reset=()=>{editing=null;name.value=pass.value=''};
  const draw=()=>{const L=S.letters;LT.sel=Math.max(0,Math.min(LT.sel,L.length-1));
   rows.replaceChildren(L.length?table(['Name','Passport',''],L.map((g,i)=>h('tr',{},h('td',{},g.name),h('td',{},g.passport),h('td',{},
-   btn('Preview',()=>{LT.sel=i;draw()}),btn('Print',()=>ltPrint([g])),btn('Edit',()=>{editing=g.id;name.value=g.name;pass.value=g.passport;name.focus()}),btn('Delete',()=>ask(`Delete ${g.name} from the Sheet?`,()=>{remove('letters/'+g.id)}),'dan'))))):h('p',{class:'mut small'},'No guests yet.'));
+   btn('Preview',()=>{LT.sel=i;draw()}),btn('Print',()=>ltPrint([g])),btn('Email',()=>ltMail(g.id,g)),btn('Edit',()=>{editing=g.id;name.value=g.name;pass.value=g.passport;name.focus()}),btn('Delete',()=>ask(`Delete ${g.name} from the Sheet?`,()=>{remove('letters/'+g.id)}),'dan'))))):h('p',{class:'mut small'},'No guests yet.'));
   prev.innerHTML=L.length?ltHtml(L[LT.sel]):'Add a guest to preview a letter.'};
  LT.refresh=draw;
  const imp=text=>{let n=0,s=0;for(const r of ltRows(text)){if(/^name$/i.test(r[0].trim())&&/^passport/i.test((r[1]||'').trim()))continue;ltAdd(r[0],r[1])?n++:s++}toast(`Saving ${n}, skipped ${s} invalid or duplicate.`)};
@@ -564,7 +576,7 @@ function route(){const k=location.hash.slice(1);tab=TABS[k]&&(adminMode||USER_TA
 addEventListener('hashchange',route);
 
 /* ---------- Google Sheets backend (via Apps Script web app) ---------- */
-const API_URL="https://script.google.com/macros/s/AKfycbwGD0xb899QqJ0GYWGy1ihcCU4hIFrQQ5KZP5JJN2LR57YWZ2_4w_Jk4IZO6Blz_U27OA/exec"; // ends with /exec
+const API_URL="https://script.google.com/macros/s/AKfycbxSMEMGAM65m9WI2H-EBVZ44XEteLGVHZ0vj-z8HySy6M8yf4_sL9zZK2EdqfUuWr8xtg/exec"; // ends with /exec
 function makeDb(){
  let docs={},last='',pending=0;const subs=[];
  const fire=s=>{s.cb({docs:Object.entries(docs).filter(([p])=>p.startsWith(s.col+'/')&&p.split('/').length===2).map(([p,d])=>({id:p.split('/')[1],data:()=>d}))})};
@@ -577,6 +589,7 @@ function makeDb(){
  async function send(body){const j=await post(body);
   if(!j.ok){if(j.error==='auth')signOut();throw new Error(j.error||'failed')}return j}
  return{
+  async mailLetter(id,pdf){return await send({action:'mailLetter',id,pdf})},
   async readReceipt(dataUrl){return await send({action:'readReceipt',dataUrl})},
   async uploadReceipt(dataUrl,fileName){return await send({action:'uploadReceipt',dataUrl,fileName})},
   collection:c=>({onSnapshot(cb,err){const s={col:c,cb,err};subs.push(s);if(last)fire(s);else pull();}}),
