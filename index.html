@@ -291,10 +291,10 @@ function cdTick(){const el=$('#cd');if(!el)return;const now=new Date(),d=EVENT.s
  if(el.children.length!==4||el.firstChild.className==='cdmsg')el.replaceChildren(...n.map(x=>h('div',{},h('b',{}),h('span',{},x))));
  [...el.children].forEach((c,i)=>c.firstChild.textContent=String(v[i]).padStart(2,'0'))}
 setInterval(cdTick,1000);
-function hero(){const m=S.meta;const r=h('section',{class:'hero'});
+function hero(){const r=h('section',{class:'hero'});
  r.innerHTML='<svg class="rays" viewBox="-100 -100 200 200" fill="#f1d58a">'+Array.from({length:16},(_,i)=>`<path transform="rotate(${i*22.5})" d="M-3 0L0 -100L3 0z"/>`).join('')+'</svg>';
  r.append(h('div',{class:'eyebrow'},'South East Asia Holy Convocation'),h('h1',{},EVENT.theme),h('div',{class:'verse'},EVENT.verse+' — “How shall we escape, if we neglect so great salvation…”'),
-  h('div',{class:'meta'},h('span',{},ic('cal'),'4 – 8 February 2027'),h('span',{},ic('pin'),EVENT.venue),m.subtitle?h('span',{},ic('book'),m.subtitle):null),h('div',{class:'cd',id:'cd'}));
+  h('div',{class:'meta'},h('span',{},ic('cal'),'4 – 8 February 2027'),h('span',{},ic('pin'),EVENT.venue)),h('div',{class:'cd',id:'cd'}));
  setTimeout(cdTick,0);return r}
 
 /* ---------- page status: progress, what is left, team ---------- */
@@ -343,8 +343,8 @@ async function ltPdf(g){for(const l of PDF_LIBS)await ltLib(l);
   const c=await html2canvas(el,{scale:2,backgroundColor:'#fff',windowWidth:1200}),pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});
   pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,595.28,841.89);return pdf.output('datauristring').split(',')[1]}finally{box.remove()}}
 let ltMailQueue=Promise.resolve();
-function ltMail(id,g){ltMailQueue=ltMailQueue.then(async()=>{let pdf='';try{pdf=await ltPdf(g)}catch(e){}
-  const j=await db.mailLetter(id,pdf);if(!j.sent)toast('Guest saved, but no email address is set up.');else toast(pdf?`Letter emailed for ${g.name}.`:`Email sent for ${g.name} without the letter.`)}).catch(()=>toast(`Could not email the letter for ${g.name}.`))}
+function ltMail(id,g){ltMailQueue=ltMailQueue.then(async()=>{let pdf='';try{pdf=await Promise.race([ltPdf(g),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),20000))])}catch(e){}
+  const j=await db.mailLetter(id,pdf);if(!j.sent)toast('Guest saved, but no email address is set up.');else toast(pdf?`Letter emailed for ${g.name}.`:`Email sent for ${g.name} without the letter.`)}).catch(e=>alert(`Could not email the letter for ${g.name}.\n\nReason: ${e.message==='bad request'?'Apps Script is still the old version. Deploy the new Code.gs as a New version.':e.message}`))}
 function ltRows(text){const rows=[];let row=[],c='',q=false;text+='\n';
  for(let i=0;i<text.length;i++){const x=text[i];
   if(x==='"'){if(q&&text[i+1]==='"'){c+='"';i++}else q=!q}
@@ -576,7 +576,7 @@ function route(){const k=location.hash.slice(1);tab=TABS[k]&&(adminMode||USER_TA
 addEventListener('hashchange',route);
 
 /* ---------- Google Sheets backend (via Apps Script web app) ---------- */
-const API_URL="https://script.google.com/macros/s/AKfycbz8Fl8h0NZXNMYDUqfnZDDx6iZAYUP-wVtvsojsHOwU_fEcNPuRJ_ou40aO46Am-QwL9A/exec"; // ends with /exec
+const API_URL="https://script.google.com/macros/s/AKfycbxSMEMGAM65m9WI2H-EBVZ44XEteLGVHZ0vj-z8HySy6M8yf4_sL9zZK2EdqfUuWr8xtg/exec"; // ends with /exec
 function makeDb(){
  let docs={},last='',pending=0;const subs=[];
  const fire=s=>{s.cb({docs:Object.entries(docs).filter(([p])=>p.startsWith(s.col+'/')&&p.split('/').length===2).map(([p,d])=>({id:p.split('/')[1],data:()=>d}))})};
