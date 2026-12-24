@@ -190,6 +190,23 @@ details.status>summary{cursor:pointer;font-weight:600;padding:2px 0}details.stat
  .top nav a{border:1px solid var(--line);border-radius:8px;text-align:center;padding:11px 4px;white-space:normal}.top nav a.on{background:var(--acc);color:#fff}.top nav #ind{display:none}
  input:not([type=checkbox]):not([type=radio]),select,.btn,button.pill,.chip{min-height:40px}
  input[type=checkbox],input[type=radio]{width:22px;height:22px}input[type=file]{max-width:100%;min-width:0}
+ .fpframe{height:60vh}
+}
+/* banners and forms */
+.scene{display:flex;align-items:center;gap:14px;padding:10px 16px;margin-bottom:12px;border-radius:16px;color:#fff;background:linear-gradient(115deg,#12312f,#1f5f63 60%,#3b8a86)}
+.scene svg{width:190px;max-width:44%;flex:none}.scene h2{margin:0;color:#fff;font:600 20px var(--serif)}.scene p{margin:4px 0 0;font-size:13px;opacity:.85}
+.mod{border-radius:18px}.mod .scene{margin-bottom:14px}.mod .scene p{display:none}.mod form label>span{font-weight:600}
+.mod input:not([type=checkbox]),.mod select,.mod textarea{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line)}
+.mod input:focus,.mod select:focus,.mod textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2);outline:none}.mod .act .btn{min-height:42px;min-width:100px}
+@media(prefers-reduced-motion:no-preference){
+ .a-drive{animation:drive 1.1s cubic-bezier(.2,.8,.3,1) both}@keyframes drive{from{transform:translateX(-90px);opacity:0}}
+ .a-drop{animation:drop .5s .8s cubic-bezier(.3,1.5,.5,1) both}@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+ .a-line{stroke-dasharray:40;animation:line .7s .3s ease both}@keyframes line{from{stroke-dashoffset:40;opacity:0}}
+ .a-write{animation:write .5s 3 alternate ease-in-out}@keyframes write{to{transform:translate(5px,3px)}}
+ .a-serve{animation:serve 1s cubic-bezier(.2,.8,.3,1) both}@keyframes serve{from{transform:translateX(-30px);opacity:0}}
+ .a-steam{animation:steam 1.8s infinite ease-in-out}@keyframes steam{0%{opacity:0;transform:translateY(5px)}50%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+ .d2{animation-delay:1s}.d3{animation-delay:1.2s}}
+@media(max-width:1100px){
  .wrap table{min-width:0;display:block}.wrap thead{display:none}.wrap tbody,.wrap tr,.wrap td{display:block;width:auto}
  .wrap tr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:4px 10px}
  .wrap td,.wrap tr:last-child td{border:0;padding:5px 0;text-align:left}.wrap td:empty{display:none}
@@ -197,8 +214,21 @@ details.status>summary{cursor:pointer;font-weight:600;padding:2px 0}details.stat
  .wrap tbody:empty{padding:6px;color:var(--mut)}.wrap tbody:empty:before{content:'Nothing added yet.'}
  .wrap td[data-label]:before{content:attr(data-label);display:block;font-size:11px;font-weight:600;color:var(--mut)}
  .wrap td input:not([type=checkbox]),.wrap td select,.wrap td textarea{width:100%;max-width:100%}
- .fpframe{height:60vh}
 }
+@media(min-width:701px) and (max-width:1100px){.wrap tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}.wrap tr:not(:has(input,select,textarea)) td:first-child{grid-column:auto}}
+@media(min-width:701px) and (max-width:1023px){.top nav{flex-wrap:wrap;overflow:visible}.top nav #ind{display:none}.top nav a.on{box-shadow:inset 0 -3px var(--acc)}}
+/* more movement, tablet layout */
+@media(min-width:600px) and (max-width:1100px){.scene svg{width:230px}.rings{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:no-preference){
+ .a-hand{transform-origin:80px 60px;animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+ .a-wave{animation:wave 1.6s ease-in-out infinite alternate;transform-origin:212px 17px}@keyframes wave{to{transform:scaleX(.82)}}
+ .a-print{animation:print 1.4s steps(12) both}@keyframes print{from{transform:translateY(-100px)}}
+ .a-breathe{animation:breathe 3s ease-in-out infinite alternate}@keyframes breathe{to{transform:translateY(-3px)}}
+ .a-pin{animation:pin 1.4s ease-in-out infinite alternate}@keyframes pin{to{transform:translateY(-9px)}}
+ .a-rise{animation:rise 1.2s .2s cubic-bezier(.2,.8,.3,1) both}@keyframes rise{from{transform:translateY(46px)}}
+ .hero .rays{animation:turn 90s linear infinite}@keyframes turn{to{rotate:360deg}}
+ .card,.rings>*{transition:transform .18s,box-shadow .18s}
+ @media(hover:hover){.rings>*:hover{transform:translateY(-3px)}}}
 </style>
 </head>
 <body class="out">
@@ -264,6 +294,36 @@ function dialog(title,body,actions){const ov=h('div',{class:'ov',role:'dialog','
  ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
  ov.append(h('div',{class:'mod'},h('h2',{},title),body,h('div',{class:'act'},actions(close))));document.body.append(ov);requestAnimationFrame(()=>ov.classList.add('in'));return ov}
 function ask(msg,onok,label='Delete'){dialog('Are you sure?',h('p',{},msg),close=>[btn('Cancel',close),btn(label,()=>{close();onok()},'dan')])}
+/* ---------- illustrated page banners ---------- */
+const P_=(x,y,shirt,extra='')=>`<g transform="translate(${x} ${y})"><circle cx="0" cy="0" r="11" fill="#e8b48a"/><path d="M-11-2a11 11 0 0 1 22 0q-11-7-22 0z" fill="#3a2a22"/><path d="M-16 46V27q0-14 16-14t16 14v19z" fill="${shirt}"/>${extra}</g>`;
+const ART={
+ shopping:['Shopping cart','Tick each item as it goes into the cart.',`
+  <g class="a-drive"><g class="a-drop"><rect x="92" y="22" width="20" height="26" rx="3" fill="#e7c87f"/></g><g class="a-drop d2"><circle cx="128" cy="38" r="11" fill="#d9634c"/><path d="M128 28q2-7 8-8" stroke="#6cc08b" stroke-width="3" fill="none"/></g><g class="a-drop d3"><rect x="143" y="24" width="13" height="26" rx="5" fill="#7fc0bd"/></g>
+  <path d="M55 34h17l15 48h70l13-36H78" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 58h80M90 70h70M104 48l6 32M126 48v32M148 48l-5 32" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M87 82l-6 12h74" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="94" cy="105" r="8" fill="#e7c87f"/><circle cx="148" cy="105" r="8" fill="#e7c87f"/></g><path d="M20 115h200" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>`],
+ registrations:['Registration desk','Fill in one form for each person attending.',`
+  ${P_(70,38,'#e7c87f')}
+  <rect x="30" y="84" width="180" height="8" rx="3" fill="#fff"/><path d="M44 92v24M196 92v24" stroke="#fff" stroke-width="5"/>
+  <g transform="translate(128 26)"><rect width="60" height="56" rx="5" fill="#fff"/><rect x="19" y="-5" width="22" height="10" rx="3" fill="#e7c87f"/><g stroke="#1f5f63" stroke-width="4" stroke-linecap="round" fill="none"><path class="a-line" d="M11 17h38"/><path class="a-line d2" d="M11 29h38"/><path class="a-line d3" d="M11 41h24"/></g></g>
+  <g class="a-write"><path d="M84 68q18 18 40 4" stroke="#e8b48a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M122 77l20-22" stroke="#d9634c" stroke-width="5" stroke-linecap="round"/></g>`],
+ catering:['Serving food','Plan each meal and how many people to serve.',`
+  ${P_(62,36,'#d9634c','<path d="M-11-9q-6-13 6-12 5-7 11 0 12-1 5 12z" fill="#fff"/>')}
+  <g class="a-serve"><path d="M74 72q20 6 38-4" stroke="#e8b48a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M100 64h66" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M110 61a23 20 0 0 1 46 0z" fill="#e7c87f"/><path d="M121 53q12-13 25-1" stroke="#fff" stroke-width="3" fill="none"/>
+  <g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path class="a-steam" d="M121 36q-6-7 0-14"/><path class="a-steam d2" d="M134 34q-6-7 0-14"/><path class="a-steam d3" d="M147 36q-6-7 0-14"/></g></g>
+  ${P_(200,54,'#7fc0bd')}<rect x="24" y="92" width="196" height="8" rx="3" fill="#fff"/><path d="M40 100v16M204 100v16" stroke="#fff" stroke-width="5"/>`]};
+const FL='<path d="M20 112h200" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>';
+const tick=(y,d)=>`<path class="a-line ${d}" d="M86 ${y}l7 7 12-13" stroke="#2e7d4f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M116 ${y+2}h40" stroke="#1f5f63" stroke-width="4" stroke-linecap="round"/>`;
+const coins=(x,n,d)=>`<g class="a-drop ${d}">${Array.from({length:n},(_,i)=>`<ellipse cx="${x}" cy="${104-i*11}" rx="20" ry="7" fill="#e7c87f" stroke="#a8781f" stroke-width="2"/>`).join('')}</g>`;
+Object.assign(ART,{
+ program:['Daily programme','Five days together, hour by hour.',`<circle cx="80" cy="60" r="44" fill="#fff"/><g stroke="#1f5f63" stroke-width="5" stroke-linecap="round"><path class="a-hand" d="M80 60V28"/><path d="M80 60h22"/></g><circle cx="80" cy="60" r="5" fill="#d9634c"/><g class="a-drop"><rect x="142" y="28" width="68" height="68" rx="8" fill="#fff"/><path d="M142 36q0-8 8-8h52q8 0 8 8v10h-68z" fill="#d9634c"/><text x="176" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="#1f5f63">4–8</text></g>`],
+ checklist:['Checklist','Tick things off until everything is ready.',`<rect x="68" y="14" width="104" height="100" rx="8" fill="#fff"/><rect x="98" y="8" width="44" height="14" rx="4" fill="#e7c87f"/>${tick(36,'')}${tick(62,'d2')}${tick(88,'d3')}`],
+ timeline:['Road to the event','Each phase brings us closer.',`<path d="M24 92C70 92 66 48 120 56s50 36 92-16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/><circle cx="24" cy="92" r="9" fill="#e7c87f"/><circle cx="120" cy="56" r="9" fill="#e7c87f"/><g class="a-drop d2"><path d="M212 40V8" stroke="#fff" stroke-width="4"/><path class="a-wave" d="M212 8h-34l9 9-9 9h34z" fill="#d9634c"/></g>`],
+ budget:['Budget','See what the meals will cost.',`${coins(68,3,'')}${coins(120,5,'d2')}${coins(172,7,'d3')}${FL}`],
+ expenses:['Receipts','Record each purchase with its receipt.',`<g class="a-print"><path d="M86 8h68v100l-8-6-9 6-8-6-9 6-9-6-8 6-9-6-8 6z" fill="#fff"/><path d="M98 28h44M98 42h44M98 56h30" stroke="#1f5f63" stroke-width="4" stroke-linecap="round"/><text x="120" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="#2e7d4f">RM</text></g>`],
+ rooms:['Rooms','A bed ready for every guest.',`<path d="M40 112V40M200 112V76" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="42" y="76" width="158" height="22" rx="5" fill="#7fc0bd"/><rect x="50" y="64" width="34" height="14" rx="7" fill="#fff"/><circle cx="68" cy="58" r="11" fill="#e8b48a"/><path class="a-breathe" d="M80 76q10-24 50-16t70 4v14H80z" fill="#e7c87f"/><g fill="#fff" font-weight="700"><text class="a-steam" x="92" y="46" font-size="15">z</text><text class="a-steam d2" x="106" y="34" font-size="19">z</text><text class="a-steam d3" x="122" y="22" font-size="23">z</text></g>${FL}`],
+ plans:['Floor plans','Find your way around the hostel.',`<path d="M30 40l60-18 60 18 60-18v70l-60 18-60-18-60 18z" fill="#fff"/><path d="M90 22v70M150 40v70" stroke="#1f5f63" stroke-opacity=".35" stroke-width="3"/><path d="M46 84q30-30 60-12t62-14" stroke="#e7c87f" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round" fill="none"/><g class="a-pin"><path d="M168 66c-24-26-20-48 0-48s24 22 0 48z" fill="#d9634c"/><circle cx="168" cy="38" r="7" fill="#fff"/></g>`],
+ letters:['Accommodation letters','Save a guest and the letter is ready to send.',`<path d="M60 52h120v60H60z" fill="#e7c87f"/><g class="a-rise"><rect x="72" y="14" width="96" height="86" rx="4" fill="#fff"/><path d="M84 30h50M84 42h72M84 54h72M84 66h52" stroke="#1f5f63" stroke-width="4" stroke-linecap="round"/></g><path d="M60 52l60 40 60-40v60H60z" fill="#f4dfae"/><path d="M60 112l48-30M180 112l-48-30" stroke="#a8781f" stroke-width="2"/>`]});
+function scene(k){const a=ART[k],d=h('div',{class:'scene'});d.innerHTML=`<svg viewBox="0 0 240 120" aria-hidden="true">${a[2]}</svg><div><h2>${a[0]}</h2><p>${a[1]}</p></div>`;return d}
 function form(title,fields,onsubmit,ok='Add'){const vals={};
  const f=h('form',{},fields.map(x=>{vals[x.k]=x.val??(x.opts?x.opts[0]:'');let i;
   if(x.opts)i=h('select',{},x.opts.map(o=>h('option',{value:o,selected:o===vals[x.k]},o)));
@@ -272,6 +332,7 @@ function form(title,fields,onsubmit,ok='Add'){const vals={};
   const up=()=>vals[x.k]=x.type==='number'?num(i.value):i.value;i.addEventListener('input',up);i.addEventListener('change',up);
   return h('label',{},h('span',{},x.label),i,x.list?h('datalist',{id:'dl_'+x.k},x.list.map(o=>h('option',{value:o}))):null)}));
  const ov=dialog(title,f,close=>[btn('Cancel',close),btn(ok,()=>{if(f.reportValidity()){close();onsubmit(vals)}},'pri')]);
+ if(ART[tab])ov.querySelector('.mod').prepend(scene(tab));
  f.addEventListener('submit',e=>{e.preventDefault();ov.querySelector('.pri').click()});setTimeout(()=>f.querySelector('input,select,textarea')?.focus(),60)}
 
 /* ---------- calculations ---------- */
@@ -557,9 +618,9 @@ function miniBar(){const m=$('#mini');m.hidden=tab==='dashboard';if(m.hidden)ret
 function draw(){miniBar();const b=$('#body'),t=TABS[tab],need=['set','checklist','plan','ration','meals','budget','rooms'];
  if(!need.every(k=>loaded[k])){b.replaceChildren(h('p',{class:'mut'},'Loading shared data…'));return}
  if(!S.checklist.length&&!S.rooms.length&&tab!=='program'){b.replaceChildren(h('p',{class:'mut'},'No data has been loaded into this planner yet.'));return}
- if(tab==='plans'){if(!fpNode||b.firstChild!==fpNode){fpNode=fpView();b.replaceChildren(fpNode)}return}
- if(tab==='letters'){if(!adminMode)return;if(!ltNode||b.firstChild!==ltNode){ltNode=ltView();b.replaceChildren(ltNode)}return}
- const nodes=[].concat(t.body());if(tab!=='dashboard'&&(adminMode||!['budget','expenses','registrations'].includes(tab)))nodes.unshift(statusCard(tab));b.classList.toggle('enter',animate&&!reduce);nodes.forEach((n,i)=>n.style&&n.style.setProperty('--i',Math.min(i,10)));
+ if(tab==='plans'){if(!fpNode||b.firstChild!==fpNode){fpNode=fpView();fpNode.prepend(scene('plans'));b.replaceChildren(fpNode)}return}
+ if(tab==='letters'){if(!adminMode)return;if(!ltNode||b.firstChild!==ltNode){ltNode=ltView();ltNode.prepend(scene('letters'));b.replaceChildren(ltNode)}return}
+ const nodes=[].concat(t.body());if(tab!=='dashboard'&&(adminMode||!['budget','expenses','registrations'].includes(tab)))nodes.unshift(statusCard(tab));if(ART[tab])nodes.unshift(scene(tab));b.classList.toggle('enter',animate&&!reduce);nodes.forEach((n,i)=>n.style&&n.style.setProperty('--i',Math.min(i,10)));
  b.replaceChildren(...nodes);lock(b);
  if(animate){countUp(b);requestAnimationFrame(()=>requestAnimationFrame(()=>b.querySelectorAll('.rf').forEach(e=>e.style.strokeDashoffset=e.dataset.off)));animate=false}
  dirty=false}
